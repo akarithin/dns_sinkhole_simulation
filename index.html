@@ -30,7 +30,7 @@ svg{display:block;width:100%;height:auto;min-height:300px}
 .node.firewall{fill:#4a2e29;stroke:var(--orange)}
 .node.sink{fill:#174d58;stroke:#45c9d8}
 .node.host{fill:#173e5d;stroke:#54b9e8}
-.node text{fill:#effaff;font-size:13px;font-weight:700;text-anchor:middle}
+.node-label{fill:#effaff;stroke:none;font-size:13px;font-weight:700;text-anchor:middle}
 .zone-label{fill:#c8d7e8;font-size:13px;font-weight:800}
 .link{fill:none;stroke:#9cb1c8;stroke-width:2.5;stroke-dasharray:7 6;opacity:.42;marker-end:url(#arrow)}
 .link.active{stroke:var(--orange);opacity:1;stroke-width:3.8;filter:drop-shadow(0 0 5px #ff9b54)}
@@ -85,11 +85,11 @@ a{color:#75dff0}
      <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="none" stroke="context-stroke" stroke-width="1.4"/></marker></defs>
      <ellipse class="zone" cx="305" cy="194" rx="285" ry="174"/><ellipse class="zone" cx="700" cy="194" rx="108" ry="160"/>
      <text class="zone-label" x="300" y="42" text-anchor="middle">ZONE 1 · INTERNAL NETWORK</text><text class="zone-label" x="700" y="42" text-anchor="middle">ZONE 2 · SECURITY</text>
-     <rect class="node host" x="35" y="145" width="125" height="76" rx="13"/><text x="97" y="176" class="node"><tspan x="97">Infected Host A</tspan><tspan x="97" dy="18" font-size="10">192.168.1.10</tspan></text>
-     <rect class="node" x="280" y="145" width="135" height="76" rx="13"/><text class="node" x="347" y="174"><tspan x="347">Local DNS</tspan><tspan x="347" dy="18">Resolver</tspan></text>
-     <rect class="node firewall" x="545" y="145" width="112" height="76" rx="13"/><text class="node" x="601" y="176"><tspan x="601">Palo Alto</tspan><tspan x="601" dy="18">Firewall</tspan></text>
-     <rect class="node sink" x="690" y="265" width="110" height="62" rx="12"/><text class="node" x="745" y="290"><tspan x="745">Sinkhole IP</tspan><tspan x="745" dy="18" id="svgSink">1.2.3.4</tspan></text>
-     <rect class="node" x="690" y="75" width="110" height="53" rx="12"/><text class="node" x="745" y="97"><tspan x="745">Remote DNS</tspan><tspan x="745" dy="16">Server</tspan></text>
+     <rect class="node host" x="35" y="145" width="125" height="76" rx="13"/><text x="97" y="176" class="node-label"><tspan x="97">Infected Host A</tspan><tspan x="97" dy="18" font-size="10">192.168.1.10</tspan></text>
+     <rect class="node" x="280" y="145" width="135" height="76" rx="13"/><text class="node-label" x="347" y="174"><tspan x="347">Local DNS</tspan><tspan x="347" dy="18">Resolver</tspan></text>
+     <rect class="node firewall" x="545" y="145" width="112" height="76" rx="13"/><text class="node-label" x="601" y="176"><tspan x="601">Palo Alto</tspan><tspan x="601" dy="18">Firewall</tspan></text>
+     <rect class="node sink" x="690" y="265" width="110" height="62" rx="12"/><text class="node-label" x="745" y="290"><tspan x="745">Sinkhole IP</tspan><tspan x="745" dy="18" id="svgSink">1.2.3.4</tspan></text>
+     <rect class="node" x="690" y="75" width="110" height="53" rx="12"/><text class="node-label" x="745" y="97"><tspan x="745">Remote DNS</tspan><tspan x="745" dy="16">Server</tspan></text>
      <path id="p1" class="link" d="M160 165 H280"/><path id="p2" class="link" d="M415 165 H545"/><path id="p3" class="link" d="M545 145 Q500 80 420 80"/><path id="p4" class="link" d="M545 202 H415"/><path id="p5" class="link" d="M280 202 H160"/><path id="p6" class="link" d="M97 221 V300 H600 V221"/><path id="p7" class="link" d="M600 221 V265 H690"/><path id="p8" class="link" d="M657 183 Q675 183 690 183"/>
      <text class="flow-label hot" x="220" y="150" text-anchor="middle">DNS query</text><text class="flow-label" x="480" y="150" text-anchor="middle">Forward query</text>
      <text class="flow-label" x="475" y="224" text-anchor="middle">Forged DNS reply</text><text class="flow-label" x="220" y="224" text-anchor="middle">Reply to client</text>
@@ -108,6 +108,7 @@ a{color:#75dff0}
     <label for="client">Infected client IP</label><input id="client" value="192.168.1.10">
     <label for="sink">Sinkhole IPv4 address</label><input id="sink" value="1.2.3.4">
     <label for="action">DNS signature action</label><select id="action"><option value="sinkhole">Sinkhole</option><option value="block">Block</option><option value="allow">Allow</option><option value="alert">Alert</option></select>
+    <div class="hint" id="actionHint">Matching malicious DNS signatures return the configured sinkhole IP; the client connection and related logs are simulated.</div>
     <div class="toggle"><input type="checkbox" id="signature" checked><label for="signature" style="margin:0">Domain matches a malicious DNS signature</label></div>
     <button class="primary" id="run" style="width:100%">Run simulation</button>
     <div class="result"><strong>SIMULATION RESULT</strong><span id="result">Waiting for simulation</span><div class="hint" id="resultHint">This is a learning simulation, not a live firewall connection.</div></div>
@@ -167,6 +168,13 @@ let step=0,timer=null,events=[];
 const $=id=>document.getElementById(id);
 function addLog(type,msg){events.unshift({type,msg,time:new Date().toLocaleTimeString()});renderLogs()}
 function renderLogs(){$("logCount").textContent=events.length+" events";$("logs").innerHTML=events.length?events.map(e=>`<div class="logrow"><div class="logtype">${e.type}<br><span style="color:#7188a2;font-weight:400">${e.time}</span></div><p>${e.msg}</p></div>`).join(""):'<div class="empty">No events yet.</div>'}
+const actionHints={
+ sinkhole:"Matching malicious DNS signatures return the configured sinkhole IP; the client connection and related logs are simulated.",
+ block:"Matching DNS queries are blocked; no DNS answer or sinkhole connection is simulated.",
+ allow:"Matching DNS queries are allowed to resolve normally; no sinkhole connection is simulated.",
+ alert:"Matching DNS queries are allowed and logged; no sinkhole response is sent."
+};
+function updateActionHint(){$("actionHint").textContent=actionHints[$("action").value]}
 function buildChips(){$("stepchips").innerHTML=descriptions.slice(1).map((d,i)=>`<button class="stepchip" data-step="${i+1}"><b>STEP ${i+1}</b><br>${d[0]}</button>`).join("");document.querySelectorAll(".stepchip").forEach(b=>b.onclick=()=>setStep(+b.dataset.step))}
 function setStep(n){
  step=Math.max(0,Math.min(8,n));$("stepNum").textContent=step;$("stepTitle").textContent=descriptions[step][0];$("stepText").textContent=descriptions[step][1];$("status").textContent=(step===8?"Completed":step===0?"Ready":"Running")+" · Step "+step+" of 8";
@@ -184,11 +192,20 @@ $("run").onclick=()=>{
  const domain=$("domain").value.trim(),client=$("client").value.trim(),sink=$("sink").value.trim(),action=$("action").value,match=$("signature").checked;
  if(!domain||!client||!sink){$("result").textContent="Complete all fields";return}
  $("svgSink").textContent=sink;
- if(!match||action==="allow"||action==="alert"||action==="block"){
-  const outcome=!match?"No signature match":action==="allow"?"Allowed":action==="alert"?"Alert only":"Blocked";
-  $("result").textContent=outcome;$("result").style.color=action==="block"?"#ff8798":"#ffbd82";
-  $("resultHint").textContent="This scenario does not follow the full sinkhole sequence. The DNS response is not replaced with the configured sinkhole IP.";
-  addLog("DNS POLICY",`${domain}: ${outcome}. No sinkhole connection is simulated.`);return
+ if(!match||action!=="sinkhole"){
+  const outcomes={block:"Blocked",allow:"Allowed",alert:"Alert only"};
+  const outcome=match?outcomes[action]:"No signature match";
+  $("result").textContent=outcome;$("result").style.color=match&&action==="block"?"#ff8798":"#ffbd82";
+  $("resultHint").textContent=!match
+   ?"No malicious signature matched, so this signature action is not applied."
+   :actionHints[action];
+  if(match){
+   addLog("DETECT",`Malicious DNS signature matched ${domain}.`);
+   addLog("DNS POLICY",`${domain}: ${outcome}${action==="alert"?"; query allowed and logged":action==="allow"?"; normal DNS resolution continues":"; DNS query blocked"}.`);
+  }else{
+   addLog("DNS POLICY",`${domain}: no malicious signature match; ${action} action was not applied.`);
+  }
+  return
  }
  $("result").textContent="Sinkhole response simulated";$("result").style.color="#5bd6a0";
  $("resultHint").textContent=`${domain} resolves to ${sink}. The client may then attempt a connection to this address.`;
@@ -201,6 +218,7 @@ $("run").onclick=()=>{
  addLog("THREAT LOG",`Malicious DNS detection for ${domain}; action = sinkhole.`);
  $("play").click();
 };
+ $("action").onchange=updateActionHint;
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));["steps","configtab","logsTab"].forEach(id=>$(id).hidden=id!==b.dataset.tab)});
 buildChips();setStep(0);
 </script>
