@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Palo Alto DNS Sinkhole | Interactive Lab</title>
+<style>
+:root{--bg:#0b1220;--panel:#111c2e;--panel2:#16243a;--line:#2a3c56;--text:#e8f1fb;--muted:#9bb0c8;--cyan:#38c7df;--blue:#55a7ff;--orange:#ff9b54;--red:#ff667d;--green:#5bd6a0;--shadow:0 18px 48px #0005}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 20% 0%,#17304a 0,#0b1220 48%);color:var(--text);font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Arial,sans-serif}
+header{padding:28px max(22px,calc((100% - 1220px)/2)) 22px;border-bottom:1px solid #ffffff12;background:#09111dcc}
+.eyebrow{color:var(--cyan);font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
+h1{margin:5px 0 4px;font-size:clamp(27px,4vw,40px);line-height:1.15;letter-spacing:-.04em}
+header p{margin:8px 0 0;color:var(--muted);max-width:780px}
+main{max-width:1220px;margin:24px auto;padding:0 20px 55px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+button,.tab{border:1px solid var(--line);background:#17263c;color:var(--text);padding:10px 15px;border-radius:10px;font-weight:700;cursor:pointer;transition:.18s}
+button:hover,.tab:hover{border-color:var(--cyan);transform:translateY(-1px)}
+button.primary{background:linear-gradient(120deg,#087e9d,#1768b3);border-color:#37c7df}
+button.warn{border-color:#805331;color:#ffc18e}
+button:disabled{opacity:.35;cursor:not-allowed;transform:none}
+.status{margin-left:auto;color:var(--muted);font-size:13px}
+.grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,.8fr);gap:18px}
+.panel{background:linear-gradient(160deg,#142239,#0f1a2b);border:1px solid #ffffff16;border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
+.panel-head{padding:17px 19px;border-bottom:1px solid #ffffff12;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.panel-head h2{font-size:16px;margin:0}.panel-head small{color:var(--muted)}
+.diagram-wrap{padding:12px;overflow:hidden}
+svg{display:block;width:100%;height:auto;min-height:300px}
+.zone{fill:#8ea5bb12;stroke:#8ea5bb40;stroke-width:1.5;stroke-dasharray:5 5}
+.node{fill:#143d58;stroke:#39b9d5;stroke-width:2}
+.node.firewall{fill:#4a2e29;stroke:var(--orange)}
+.node.sink{fill:#174d58;stroke:#45c9d8}
+.node.host{fill:#173e5d;stroke:#54b9e8}
+.node-label{fill:#effaff;stroke:none;font-size:13px;font-weight:700;text-anchor:middle}
+.zone-label{fill:#c8d7e8;font-size:13px;font-weight:800}
+.link{fill:none;stroke:#9cb1c8;stroke-width:2.5;stroke-dasharray:7 6;opacity:.42;marker-end:url(#arrow)}
+.link.active{stroke:var(--orange);opacity:1;stroke-width:3.8;filter:drop-shadow(0 0 5px #ff9b54)}
+.link.done{stroke:var(--green);opacity:.8}
+.packet{fill:#fff;stroke:var(--orange);stroke-width:3;filter:drop-shadow(0 0 6px #ff9b54)}
+.stepno{fill:#0a1422;stroke:#dbe9f7;stroke-width:2}.stepno-t{fill:#fff;font-weight:800;text-anchor:middle;font-size:12px}
+.flow-label{fill:#b9cce0;font-size:11px}.flow-label.hot{fill:#ffb37c;font-weight:800}
+.step-detail{padding:18px 20px;border-top:1px solid #ffffff12;display:grid;grid-template-columns:44px 1fr;gap:13px}
+.big-step{width:42px;height:42px;border-radius:13px;background:#173c55;border:1px solid var(--cyan);display:grid;place-items:center;font-size:20px;font-weight:900;color:#8cecff}
+.step-detail h3{margin:0 0 3px;font-size:17px}.step-detail p{margin:0;color:var(--muted)}
+.side{display:flex;flex-direction:column;gap:18px}
+.config{padding:18px}.config h2,.log h2{font-size:16px;margin:0 0 14px}
+label{display:block;font-size:12px;color:var(--muted);font-weight:700;margin:11px 0 5px}
+input,select{width:100%;background:#0b1627;border:1px solid #31455f;border-radius:9px;padding:11px 12px;color:var(--text);font:inherit;outline:none}
+input:focus,select:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #38c7df18}
+.hint{font-size:11px;color:#8299b3;margin-top:5px}
+.toggle{display:flex;align-items:center;gap:9px;margin:14px 0;color:var(--muted);font-size:13px}.toggle input{width:auto;accent-color:var(--cyan)}
+.result{border:1px solid #ffffff18;background:#0b1627;border-radius:12px;padding:12px;margin-top:14px}
+.result strong{display:block;font-size:12px;color:var(--muted);margin-bottom:3px}.result span{font-size:18px;font-weight:800;color:var(--green)}
+.log{padding:18px}.logtop{display:flex;justify-content:space-between;align-items:center}
+.logrow{display:grid;grid-template-columns:68px 1fr;gap:9px;padding:10px 0;border-bottom:1px solid #ffffff10;font-size:12px}
+.logrow:last-child{border:0}.logtype{color:var(--orange);font-weight:800}.logrow p{margin:0;color:var(--muted)}.empty{color:#7188a2;font-size:13px;padding:12px 0}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:20px 0 12px}.tab{padding:8px 13px;font-size:13px}.tab.active{background:#16465b;border-color:var(--cyan);color:#9df1ff}
+.tabcontent{padding:19px}.tabcontent h3{margin:0 0 8px}.tabcontent p,.tabcontent li{color:var(--muted)}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:12px}
+.stepchip{border:1px solid #ffffff17;background:#101d30;padding:10px;border-radius:10px;text-align:left;font-size:12px;color:var(--muted)}
+.stepchip.active{border-color:var(--orange);color:#ffd1ac;background:#38271f}
+.stepchip.done{border-color:#367d68;color:#a5f0d0}
+.note{border-left:3px solid var(--orange);padding:10px 13px;background:#ff9b5410;color:#c7d5e5;border-radius:0 9px 9px 0;font-size:13px;margin-top:12px}
+footer{max-width:1220px;margin:0 auto;padding:0 20px 35px;color:#8296af;font-size:12px}
+a{color:#75dff0}
+@media(max-width:850px){.grid{grid-template-columns:1fr}.status{width:100%;margin:0}.steps{grid-template-columns:repeat(2,1fr)}svg{min-height:220px}}
+@media(max-width:480px){main{padding:0 12px 35px}.diagram-wrap{padding:4px}.step-detail{padding:14px}.steps{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header>
+ <div class="eyebrow">Network Security · Interactive Learning Lab</div>
+ <h1>DNS Sinkhole Operation</h1>
+ <p>Explore how a Palo Alto Networks firewall detects a malicious DNS query, forges a sinkhole response, and helps identify the infected client.</p>
+</header>
+<main>
+ <div class="toolbar">
+  <button class="primary" id="play">▶ Play animation</button><button id="prev">← Previous</button><button id="next">Next step →</button><button class="warn" id="reset">↺ Reset</button>
+  <span class="status" id="status">Ready · Step 0 of 8</span>
+ </div>
+ <div class="grid">
+  <section class="panel">
+   <div class="panel-head"><h2>Network flow visualization</h2><small>Zone 1 · Client / DNS · Zone 2 · Firewall services</small></div>
+   <div class="diagram-wrap">
+    <svg viewBox="0 0 820 390" role="img" aria-label="DNS sinkhole network flow diagram">
+     <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="none" stroke="context-stroke" stroke-width="1.4"/></marker></defs>
+     <ellipse class="zone" cx="305" cy="194" rx="285" ry="174"/><ellipse class="zone" cx="700" cy="194" rx="108" ry="160"/>
+     <text class="zone-label" x="300" y="42" text-anchor="middle">ZONE 1 · INTERNAL NETWORK</text><text class="zone-label" x="700" y="42" text-anchor="middle">ZONE 2 · SECURITY</text>
+     <rect class="node host" x="35" y="145" width="125" height="76" rx="13"/><text x="97" y="176" class="node-label"><tspan x="97">Infected Host A</tspan><tspan x="97" dy="18" font-size="10">192.168.1.10</tspan></text>
+     <rect class="node" x="280" y="145" width="135" height="76" rx="13"/><text class="node-label" x="347" y="174"><tspan x="347">Local DNS</tspan><tspan x="347" dy="18">Resolver</tspan></text>
+     <rect class="node firewall" x="545" y="145" width="112" height="76" rx="13"/><text class="node-label" x="601" y="176"><tspan x="601">Palo Alto</tspan><tspan x="601" dy="18">Firewall</tspan></text>
+     <rect class="node sink" x="690" y="265" width="110" height="62" rx="12"/><text class="node-label" x="745" y="290"><tspan x="745">Sinkhole IP</tspan><tspan x="745" dy="18" id="svgSink">1.2.3.4</tspan></text>
+     <rect class="node" x="690" y="75" width="110" height="53" rx="12"/><text class="node-label" x="745" y="97"><tspan x="745">Remote DNS</tspan><tspan x="745" dy="16">Server</tspan></text>
+     <path id="p1" class="link" d="M160 165 H280"/><path id="p2" class="link" d="M415 165 H545"/><path id="p3" class="link" d="M545 145 Q500 80 420 80"/><path id="p4" class="link" d="M545 202 H415"/><path id="p5" class="link" d="M280 202 H160"/><path id="p6" class="link" d="M97 221 V300 H600 V221"/><path id="p7" class="link" d="M600 221 V265 H690"/><path id="p8" class="link" d="M657 183 Q675 183 690 183"/>
+     <text class="flow-label hot" x="220" y="150" text-anchor="middle">DNS query</text><text class="flow-label" x="480" y="150" text-anchor="middle">Forward query</text>
+     <text class="flow-label" x="475" y="224" text-anchor="middle">Forged DNS reply</text><text class="flow-label" x="220" y="224" text-anchor="middle">Reply to client</text>
+     <text class="flow-label" x="350" y="320" text-anchor="middle">Client attempts connection to sinkhole IP</text>
+     <g id="markers"></g><circle id="packet" class="packet" cx="160" cy="165" r="7" style="display:none"/>
+     <text x="600" y="250" fill="#ffb37c" font-size="11" text-anchor="middle">Threat inspection</text>
+     <text x="745" y="350" fill="#9bb0c8" font-size="10" text-anchor="middle">Threat / Traffic logs</text>
+    </svg>
+   </div>
+   <div class="step-detail"><div class="big-step" id="stepNum">0</div><div><h3 id="stepTitle">Ready to start</h3><p id="stepText">Press Play animation or Next step to follow the DNS sinkhole process.</p></div></div>
+  </section>
+  <aside class="side">
+   <section class="panel config">
+    <h2>Simulation settings</h2>
+    <label for="domain">Requested domain</label><input id="domain" value="dfb.7rz.ru" spellcheck="false">
+    <label for="client">Infected client IP</label><input id="client" value="192.168.1.10">
+    <label for="sink">Sinkhole IPv4 address</label><input id="sink" value="1.2.3.4">
+    <label for="action">DNS signature action</label><select id="action"><option value="sinkhole">Sinkhole</option><option value="block">Block</option><option value="allow">Allow</option><option value="alert">Alert</option></select>
+    <div class="hint" id="actionHint">Matching malicious DNS signatures return the configured sinkhole IP; the client connection and related logs are simulated.</div>
+    <div class="toggle"><input type="checkbox" id="signature" checked><label for="signature" style="margin:0">Domain matches a malicious DNS signature</label></div>
+    <button class="primary" id="run" style="width:100%">Run simulation</button>
+    <div class="result"><strong>SIMULATION RESULT</strong><span id="result">Waiting for simulation</span><div class="hint" id="resultHint">This is a learning simulation, not a live firewall connection.</div></div>
+   </section>
+   <section class="panel log">
+    <div class="logtop"><h2>Event / log monitor</h2><small id="logCount">0 events</small></div>
+    <div id="logs"><div class="empty">No events yet. Run the simulation to generate events.</div></div>
+   </section>
+  </aside>
+ </div>
+ <div class="tabs">
+  <button class="tab active" data-tab="steps">8-step explanation</button><button class="tab" data-tab="configtab">Palo Alto configuration</button><button class="tab" data-tab="logsTab">How to verify logs</button>
+ </div>
+ <section class="panel tabcontent" id="steps">
+  <h3>Follow the DNS sinkhole sequence</h3><p>The sequence below follows the supplied network diagram. Select any step to focus the animation.</p>
+  <div class="steps" id="stepchips"></div>
+  <div class="note">Key idea: the firewall returns a forged sinkhole DNS response. The client then attempts to connect to the sinkhole address instead of the malicious server.</div>
+ </section>
+ <section class="panel tabcontent" id="configtab" hidden>
+  <h3>Configure DNS Sinkholing in PAN-OS</h3>
+  <ol>
+   <li>Confirm that the required Threat Prevention or Advanced Threat Prevention subscription is active.</li>
+   <li>Go to <b>Objects → Security Profiles → Anti-Spyware</b>. Create or edit an Anti-Spyware profile.</li>
+   <li>Open the <b>DNS Policies</b> tab. Confirm the relevant DNS signature source and set its <b>Policy Action</b> to <b>sinkhole</b>.</li>
+   <li>In <b>DNS Sinkhole Settings</b>, enable sinkholing and configure the IPv4/IPv6 sinkhole address as required.</li>
+   <li>Attach the Anti-Spyware profile to the applicable <b>Security policy rule</b>.</li>
+   <li>Commit the configuration, then test and monitor the result.</li>
+  </ol>
+  <div class="note">The example uses 1.2.3.4 from your diagram. In a production network, choose an address appropriate for your design and follow Palo Alto Networks guidance.</div>
+ </section>
+ <section class="panel tabcontent" id="logsTab" hidden>
+  <h3>Verify the result on the firewall</h3>
+  <ul>
+   <li><b>Monitor → Logs → Threat:</b> filter with <code>(action eq sinkhole)</code> to find sinkholed DNS detections.</li>
+   <li><b>Monitor → Logs → Traffic:</b> search for the configured sinkhole destination IP to identify clients attempting to connect to it.</li>
+   <li>Correlate the client IP, domain, timestamp, and destination address before investigating or isolating a host.</li>
+  </ul>
+  <div class="note"><b>Important log distinction:</b> the Threat log records the malicious DNS signature detection. The subsequent connection to the sinkhole IP is typically identified in Traffic logs, which can reveal the original client behind an internal DNS resolver.</div>
+ </section>
+</main>
+<footer>Educational simulation only · No packets are sent and no Palo Alto firewall is accessed. Always validate settings against your PAN-OS version and licensed features. <a href="https://docs.paloaltonetworks.com/advanced-threat-prevention/administration/configure-threat-prevention/use-dns-queries-to-identify-infected-hosts-on-the-network/configure-dns-sinkholing" target="_blank" rel="noopener">Official Palo Alto DNS Sinkholing guide ↗</a></footer>
+<script>
+const descriptions=[
+["Ready to start","Press Play animation or Next step to follow the DNS sinkhole process."],
+["Host A sends a DNS query","The infected client asks its configured Local DNS Resolver to resolve the requested domain."],
+["Local DNS forwards the query","The resolver forwards the DNS request toward the remote DNS service. The Palo Alto firewall inspects the DNS traffic."],
+["Firewall detects a malicious signature","The DNS query matches a configured malicious-domain signature. The Anti-Spyware DNS policy action is set to Sinkhole."],
+["Firewall forges a DNS response","Instead of returning the real malicious destination, the firewall sends a forged response containing the configured sinkhole address to the local resolver."],
+["Local DNS replies to Host A","The local resolver returns the sinkhole address to the client as the DNS answer."],
+["Host A attempts a connection to the sinkhole","The client tries to connect to the sinkhole IP, not the malicious server. This connection helps reveal the infected endpoint."],
+["Firewall observes the sinkhole connection","The firewall can see the client connection destined for the sinkhole address and apply the relevant security policy and logging."],
+["Administrator investigates the logs","The Threat log shows the sinkholed DNS detection. The Traffic log can identify the client IP connecting to the sinkhole address."]
+];
+const paths=["p1","p2","p3","p4","p5","p6","p7","p8"];
+const coords=[[160,165],[415,165],[545,145],[545,202],[280,202],[97,221],[600,221],[657,183]];
+let step=0,timer=null,events=[];
+const $=id=>document.getElementById(id);
+function addLog(type,msg){events.unshift({type,msg,time:new Date().toLocaleTimeString()});renderLogs()}
+function renderLogs(){$("logCount").textContent=events.length+" events";$("logs").innerHTML=events.length?events.map(e=>`<div class="logrow"><div class="logtype">${e.type}<br><span style="color:#7188a2;font-weight:400">${e.time}</span></div><p>${e.msg}</p></div>`).join(""):'<div class="empty">No events yet.</div>'}
+const actionHints={
+ sinkhole:"Matching malicious DNS signatures return the configured sinkhole IP; the client connection and related logs are simulated.",
+ block:"Matching DNS queries are blocked; no DNS answer or sinkhole connection is simulated.",
+ allow:"Matching DNS queries are allowed to resolve normally; no sinkhole connection is simulated.",
+ alert:"Matching DNS queries are allowed and logged; no sinkhole response is sent."
+};
+function updateActionHint(){$("actionHint").textContent=actionHints[$("action").value]}
+function buildChips(){$("stepchips").innerHTML=descriptions.slice(1).map((d,i)=>`<button class="stepchip" data-step="${i+1}"><b>STEP ${i+1}</b><br>${d[0]}</button>`).join("");document.querySelectorAll(".stepchip").forEach(b=>b.onclick=()=>setStep(+b.dataset.step))}
+function setStep(n){
+ step=Math.max(0,Math.min(8,n));$("stepNum").textContent=step;$("stepTitle").textContent=descriptions[step][0];$("stepText").textContent=descriptions[step][1];$("status").textContent=(step===8?"Completed":step===0?"Ready":"Running")+" · Step "+step+" of 8";
+ paths.forEach((id,i)=>{let el=$(id);el.classList.toggle("active",i===step-1);el.classList.toggle("done",i<step-1)});
+ document.querySelectorAll(".stepchip").forEach(b=>{let x=+b.dataset.step;b.classList.toggle("active",x===step);b.classList.toggle("done",x<step)});
+ let packet=$("packet");if(step>0&&step<=8){packet.style.display="";packet.setAttribute("cx",coords[step-1][0]);packet.setAttribute("cy",coords[step-1][1])}else packet.style.display="none";
+ $("prev").disabled=step===0;$("next").disabled=step===8;
+}
+function stop(){if(timer){clearInterval(timer);timer=null}$("play").textContent="▶ Play animation"}
+function next(){if(step<8){setStep(step+1);if(step===3)addLog("DETECT",`Malicious DNS signature matched: ${$("domain").value}.`);if(step===4)addLog("SINKHOLE",`Forged DNS answer returned: ${$("domain").value} → ${$("sink").value}.`);if(step===7)addLog("TRAFFIC",`Client ${$("client").value} attempted a connection to sinkhole ${$("sink").value}.`);if(step===8)addLog("THREAT",`Threat detection recorded for ${$("domain").value}; investigate client ${$("client").value}.`)}else stop()}
+$("next").onclick=()=>{stop();next()};$("prev").onclick=()=>{stop();setStep(step-1)};$("reset").onclick=()=>{stop();events=[];renderLogs();setStep(0);$("result").textContent="Waiting for simulation";$("resultHint").textContent="This is a learning simulation, not a live firewall connection."};
+$("play").onclick=()=>{if(timer){stop();return}if(step===8)setStep(0);$("play").textContent="Ⅱ Pause";timer=setInterval(()=>{if(step<8)next();else stop()},1450)};
+$("run").onclick=()=>{
+ stop();events=[];renderLogs();setStep(0);
+ const domain=$("domain").value.trim(),client=$("client").value.trim(),sink=$("sink").value.trim(),action=$("action").value,match=$("signature").checked;
+ if(!domain||!client||!sink){$("result").textContent="Complete all fields";return}
+ $("svgSink").textContent=sink;
+ if(!match||action!=="sinkhole"){
+  const outcomes={block:"Blocked",allow:"Allowed",alert:"Alert only"};
+  const outcome=match?outcomes[action]:"No signature match";
+  $("result").textContent=outcome;$("result").style.color=match&&action==="block"?"#ff8798":"#ffbd82";
+  $("resultHint").textContent=!match
+   ?"No malicious signature matched, so this signature action is not applied."
+   :actionHints[action];
+  if(match){
+   addLog("DETECT",`Malicious DNS signature matched ${domain}.`);
+   addLog("DNS POLICY",`${domain}: ${outcome}${action==="alert"?"; query allowed and logged":action==="allow"?"; normal DNS resolution continues":"; DNS query blocked"}.`);
+  }else{
+   addLog("DNS POLICY",`${domain}: no malicious signature match; ${action} action was not applied.`);
+  }
+  return
+ }
+ $("result").textContent="Sinkhole response simulated";$("result").style.color="#5bd6a0";
+ $("resultHint").textContent=`${domain} resolves to ${sink}. The client may then attempt a connection to this address.`;
+ addLog("QUERY",`${client} asks the local DNS resolver for ${domain}.`);
+ addLog("FORWARD",`Local DNS forwards the query through the firewall.`);
+ addLog("DETECT",`DNS signature matched ${domain}; policy action is sinkhole.`);
+ addLog("SINKHOLE",`Firewall forges the DNS response: ${domain} → ${sink}.`);
+ addLog("DNS REPLY",`Local DNS returns ${sink} to client ${client}.`);
+ addLog("TRAFFIC",`${client} attempts a connection to ${sink}. Check Traffic logs to identify the client.`);
+ addLog("THREAT LOG",`Malicious DNS detection for ${domain}; action = sinkhole.`);
+ $("play").click();
+};
+ $("action").onchange=updateActionHint;
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));["steps","configtab","logsTab"].forEach(id=>$(id).hidden=id!==b.dataset.tab)});
+buildChips();setStep(0);
+</script>
+</body></html>
