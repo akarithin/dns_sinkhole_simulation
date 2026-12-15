@@ -93,7 +93,7 @@ a{color:#75dff0}
      <rect class="node sink" x="690" y="265" width="110" height="62" rx="12"/><text class="node-label" x="745" y="290" text-anchor="middle" fill="#effaff" stroke="none" font-size="11" font-weight="700"><tspan x="745">Sinkhole IP</tspan><tspan x="745" dy="18" id="svgSink">1.2.3.4</tspan></text>
      <rect class="node" x="690" y="75" width="110" height="53" rx="12"/><text class="node-label" x="745" y="97" text-anchor="middle" fill="#effaff" stroke="none" font-size="12" font-weight="700"><tspan x="745">Remote DNS</tspan><tspan x="745" dy="16">Server</tspan></text>
      <rect class="node logs" x="690" y="155" width="110" height="56" rx="8"/><text class="node-label" x="745" y="188" text-anchor="middle" fill="#effaff" stroke="none" font-size="11" font-weight="700">Traffic Logs</text>
-     <path id="p1" class="link" d="M160 165 H280"/><path id="p2" class="link" d="M415 165 H545"/><path id="p4" class="link" d="M545 202 H415"/><path id="p5" class="link" d="M280 202 H160"/><path id="p6" class="link" d="M97 221 V300 H600 V221"/><path id="p7" class="link" d="M600 221 V265 H690"/><path id="p8" class="link" d="M657 183 Q675 183 690 183"/>
+     <path id="p1" class="link" d="M160 165 H280"/><path id="p2" class="link" d="M415 165 H545"/><path id="p4" class="link" d="M545 202 H415"/><path id="p5" class="link" d="M280 202 H160"/><path id="p6" class="link" d="M97 221 V300 H600 V221"/><path id="p7" class="link" d="M600 221 V265 H690"/><path id="p8" class="link" d="M745 265 V218"/>
      <text class="signature-label" x="601" y="137">DNS Signature detected</text>
      <text class="flow-label hot" x="220" y="150" text-anchor="middle">DNS query</text><text class="flow-label" x="480" y="150" text-anchor="middle">Forward query</text>
      <text class="flow-label" x="475" y="224" text-anchor="middle">Forged DNS reply</text><text class="flow-label" x="220" y="224" text-anchor="middle">Reply to client</text>
@@ -167,7 +167,7 @@ const descriptions=[
 ["Administrator investigates the logs","The Threat log shows the sinkholed DNS detection. The Traffic log can identify the client IP connecting to the sinkhole address."]
 ];
 const paths=[["p1",1],["p2",2],["p4",4],["p5",5],["p6",6],["p7",7],["p8",8]];
-const coords=[[160,165],[415,165],[545,145],[545,202],[280,202],[97,221],[600,221],[657,183]];
+const coords=[[160,165],[415,165],[545,145],[545,202],[280,202],[97,221],[600,221],[745,265]];
 let step=0,timer=null,events=[];
 const $=id=>document.getElementById(id);
 function addLog(type,msg){events.unshift({type,msg,time:new Date().toLocaleTimeString()});renderLogs()}
