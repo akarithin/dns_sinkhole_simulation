@@ -91,8 +91,8 @@ a{color:#75dff0}
      <rect class="node firewall" x="545" y="145" width="112" height="76" rx="13"/><text class="node-label" x="601" y="176" text-anchor="middle" fill="#effaff" stroke="none" font-size="12" font-weight="700"><tspan x="601">Palo Alto</tspan><tspan x="601" dy="18">Firewall</tspan></text>
      <rect class="node sink" x="690" y="265" width="110" height="62" rx="12"/><text class="node-label" x="745" y="290" text-anchor="middle" fill="#effaff" stroke="none" font-size="11" font-weight="700"><tspan x="745">Sinkhole IP</tspan><tspan x="745" dy="18" id="svgSink">1.2.3.4</tspan></text>
      <rect class="node" x="690" y="75" width="110" height="53" rx="12"/><text class="node-label" x="745" y="97" text-anchor="middle" fill="#effaff" stroke="none" font-size="12" font-weight="700"><tspan x="745">Remote DNS</tspan><tspan x="745" dy="16">Server</tspan></text>
-     <rect class="node logs" x="690" y="155" width="110" height="56" rx="8"/><text class="node-label" x="745" y="188" text-anchor="middle" fill="#effaff" stroke="none" font-size="11" font-weight="700">Traffic Logs</text>
-     <path id="p1" class="link" d="M160 165 H280"/><path id="p2" class="link" d="M415 165 H545"/><path id="p3" class="link" d="M625 145 Q665 128 690 92"/><path id="p4" class="link" d="M545 202 H415"/><path id="p5" class="link" d="M280 202 H160"/><path id="p6" class="link" d="M97 221 V300 H600 V221"/><path id="p7" class="link" d="M600 221 V265 H690"/><path id="p8" class="link" d="M657 183 Q675 183 690 183"/><path id="p9" class="link" d="M690 112 Q670 132 640 145"/>
+     <rect class="node logs" x="690" y="155" width="110" height="56" rx="8"/><text class="node-label" x="745" y="188" text-anchor="middle" fill="#effaff" stroke="none" font-size="11" font-weight="700">Threat  Logs</text>
+     <path id="p1" class="link" d="M160 165 H280"/><path id="p2" class="link" d="M415 165 H545"/><path id="p3" class="link" d="M690 112 Q670 132 640 145"/><path id="p4" class="link" d="M545 202 H415"/><path id="p5" class="link" d="M280 202 H160"/><path id="p6" class="link" d="M97 221 V300 H600 V221"/><path id="p7" class="link" d="M600 221 V265 H690"/><path id="p8" class="link" d="M657 183 Q675 183 690 183"/>
      <text class="flow-label hot" x="625" y="135" text-anchor="end">Signature detected</text>
      <text class="flow-label hot" x="220" y="150" text-anchor="middle">DNS query</text><text class="flow-label" x="480" y="150" text-anchor="middle">Forward query</text>
      <text class="flow-label" x="475" y="224" text-anchor="middle">Forged DNS reply</text><text class="flow-label" x="220" y="224" text-anchor="middle">Reply to client</text>
@@ -182,7 +182,6 @@ function buildChips(){$("stepchips").innerHTML=descriptions.slice(1).map((d,i)=>
 function setStep(n){
  step=Math.max(0,Math.min(8,n));$("stepNum").textContent=step;$("stepTitle").textContent=descriptions[step][0];$("stepText").textContent=descriptions[step][1];$("status").textContent=(step===8?"Completed":step===0?"Ready":"Running")+" · Step "+step+" of 8";
  paths.forEach((id,i)=>{let el=$(id);el.classList.toggle("active",i===step-1);el.classList.toggle("done",i<step-1)});
- $("p9").classList.toggle("active",step===3);$("p9").classList.toggle("done",step>3);
  document.querySelectorAll(".stepchip").forEach(b=>{let x=+b.dataset.step;b.classList.toggle("active",x===step);b.classList.toggle("done",x<step)});
  let packet=$("packet");if(step>0&&step<=8){packet.style.display="";packet.setAttribute("cx",coords[step-1][0]);packet.setAttribute("cy",coords[step-1][1])}else packet.style.display="none";
  $("prev").disabled=step===0;$("next").disabled=step===8;
